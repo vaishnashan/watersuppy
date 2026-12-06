@@ -8,7 +8,7 @@ from ui import footer, hero, inject_styles, sidebar_navigation, style_chart
 st.set_page_config(page_title="Yearly Comparison", page_icon="📈", layout="wide")
 init_db()
 inject_styles()
-sidebar_navigation()
+sidebar_navigation("yearly")
 
 hero("Year-over-year intelligence", "Compare consumption, bill value, meter progress, and partial-year performance consistently.")
 st.caption("2026 totals are year-to-date through November, so full-year totals are not directly comparable with 2024 and 2025.")

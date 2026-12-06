@@ -24,7 +24,12 @@ def inject_styles():
       .sidebar-brand p {font-size:.78rem; color:#64748B; margin:.3rem 0 0; line-height:1.45;}
       .nav-label {font-size:.69rem; font-weight:700; letter-spacing:.12em; color:#94A3B8;
         text-transform:uppercase; margin:.45rem 0 .35rem;}
-      [data-testid="stPageLink"] a {border-radius:10px; padding:.55rem .65rem; font-weight:600;}
+      .custom-nav {display:flex; align-items:center; gap:.7rem; padding:.68rem .75rem; margin:.18rem 0;
+        border-radius:10px; color:#334155 !important; text-decoration:none !important; font-size:.86rem;
+        font-weight:650; transition:background .15s ease,color .15s ease,transform .15s ease;}
+      .custom-nav:hover {background:#F1F5F9; color:#0E7490 !important; transform:translateX(2px);}
+      .custom-nav.active {background:#ECFEFF; color:#0E7490 !important; box-shadow:inset 3px 0 0 #06B6D4;}
+      .custom-nav-icon {width:1.15rem; text-align:center; font-size:.95rem;}
       .product-hero {display:flex; justify-content:space-between; align-items:flex-end; gap:1.5rem;
         padding:1.55rem 1.7rem; border:1px solid #CFFAFE; border-radius:20px;
         background:linear-gradient(125deg,#FFFFFF 0%,#ECFEFF 58%,#F0FDFA 100%);
@@ -70,14 +75,17 @@ def inject_styles():
     """, unsafe_allow_html=True)
 
 
-def sidebar_navigation():
-    def page(path, label, icon):
-        try:
-            st.page_link(path, label=label, icon=icon)
-        except KeyError:
-            # Standalone page tests do not initialize Streamlit's multipage router.
-            st.markdown(f"{icon} &nbsp; **{label}**")
-
+def sidebar_navigation(active="overview"):
+    items = [
+        ("/", "overview", "🏠", "Overview & records"),
+        ("/Monthly_Trends", "monthly", "📊", "Monthly trends"),
+        ("/Yearly_Comparison", "yearly", "📈", "Yearly comparison"),
+    ]
+    links = "".join(
+        f'<a class="custom-nav{" active" if key == active else ""}" href="{path}" target="_self">'
+        f'<span class="custom-nav-icon">{icon}</span><span>{label}</span></a>'
+        for path, key, icon, label in items
+    )
     with st.sidebar:
         st.markdown("""
         <div class="sidebar-brand">
@@ -87,9 +95,7 @@ def sidebar_navigation():
         </div>
         <div class="nav-label">Workspace</div>
         """, unsafe_allow_html=True)
-        page("app.py", "Overview & records", "🏠")
-        page("pages/1_Monthly_Trends.py", "Monthly trends", "📊")
-        page("pages/2_Yearly_Comparison.py", "Yearly comparison", "📈")
+        st.markdown(links, unsafe_allow_html=True)
 
 
 def hero(title, subtitle, status="Database connected"):

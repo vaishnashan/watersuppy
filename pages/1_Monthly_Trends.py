@@ -9,7 +9,7 @@ from ui import footer, hero, inject_styles, sidebar_navigation, style_chart
 st.set_page_config(page_title="Monthly Trends", page_icon="📊", layout="wide")
 init_db()
 inject_styles()
-sidebar_navigation()
+sidebar_navigation("monthly")
 
 hero("Monthly performance", "Explore consumption, bill value, effective rates, and meter movement across the year.")
 years = get_years()

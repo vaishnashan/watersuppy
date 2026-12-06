@@ -16,7 +16,7 @@ st.set_page_config(
 )
 init_db()
 inject_styles()
-sidebar_navigation()
+sidebar_navigation("overview")
 
 years = get_years()
 latest_year = max(years)
