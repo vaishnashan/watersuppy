@@ -6,14 +6,16 @@ A Streamlit dashboard based on the supplied electricity-bill reference project, 
 
 - 2024: January–December
 - 2025: January–December
-- 2026: January–July only
+- 2026: January–November
 - Account: `51/07/105/263/18`
 
-The supplied workbook values are preserved as-is. Blank August–December 2026 records remain blank.
+The supplied records are preserved, with the handwritten August–November 2026 updates included. December 2026 remains blank.
 
 ## Features
 
-- Editable monthly table for each year
+- Dedicated add/update form plus editable yearly table
+- Change history for new updates
+- Downloadable SQLite and CSV backups
 - SQLite persistence
 - Current reading, consumption, and amount tracking
 - Monthly consumption and amount charts
@@ -21,8 +23,7 @@ The supplied workbook values are preserved as-is. Blank August–December 2026 r
 - Effective amount-per-consumed-unit chart
 - 3-year comparison
 - Average-per-month comparison so partial 2026 data is not treated like a full year
-- January–July same-period comparison across all three years
-- Reset button to restore the supplied data
+- January–November same-period comparison across all three years
 
 ## Run locally
 
@@ -48,6 +49,6 @@ streamlit run app.py
 
 ## Data files
 
-`data/seed_data.csv` contains the initial data. On first run, the application creates `water_supply.db`. Any edits made in the Streamlit table are saved to that database.
+`data/seed_data.csv` contains the initial data. On first run, the application creates `water_supply.db`. Any edits made in the Streamlit form or table are saved to that database.
 
-To completely restore the original supplied values, click **Reset to supplied data** in the sidebar.
+SQLite changes on Streamlit Community Cloud can be lost during a restart or redeployment. Download a backup after important updates. For permanent multi-user storage, connect the app to a hosted PostgreSQL service such as Supabase.

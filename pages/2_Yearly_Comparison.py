@@ -3,12 +3,14 @@ import plotly.express as px
 import streamlit as st
 
 from db import MONTHS, init_db, load_all
+from ui import inject_page_styles, page_header
 
 st.set_page_config(page_title="Yearly Comparison", page_icon="📈", layout="wide")
 init_db()
+inject_page_styles()
 
-st.title("📈 2024–2026 Comparison")
-st.caption("2026 totals are year-to-date through July, so full-year totals are not directly comparable with 2024 and 2025.")
+page_header("📈 Yearly Comparison", "Compare annual usage and costs with fair partial-year context.")
+st.caption("2026 totals are year-to-date through November, so full-year totals are not directly comparable with 2024 and 2025.")
 
 all_df = load_all()
 available = all_df[all_df[["Current Reading", "Consumption", "Amount"]].notna().any(axis=1)].copy()
@@ -37,7 +39,7 @@ summary_display = yearly.rename(
     }
 )
 st.subheader("Yearly summary")
-st.dataframe(summary_display.round(2), hide_index=True, use_container_width=True)
+st.dataframe(summary_display.round(2), hide_index=True, width="stretch")
 
 c1, c2 = st.columns(2)
 with c1:
@@ -47,7 +49,7 @@ with c1:
         color_discrete_sequence=["#0284C7"],
     )
     fig_total_cons.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_total_cons, use_container_width=True)
+    st.plotly_chart(fig_total_cons, width="stretch")
 
 with c2:
     fig_total_amount = px.bar(
@@ -56,7 +58,7 @@ with c2:
         color_discrete_sequence=["#14B8A6"],
     )
     fig_total_amount.update_traces(texttemplate="Rs. %{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_total_amount, use_container_width=True)
+    st.plotly_chart(fig_total_amount, width="stretch")
 
 st.divider()
 st.subheader("Fair comparison: average per available month")
@@ -68,7 +70,7 @@ with c3:
         color_discrete_sequence=["#6366F1"],
     )
     fig_avg_cons.update_traces(texttemplate="%{text:,.2f}", textposition="outside")
-    st.plotly_chart(fig_avg_cons, use_container_width=True)
+    st.plotly_chart(fig_avg_cons, width="stretch")
 
 with c4:
     fig_avg_amount = px.bar(
@@ -77,7 +79,7 @@ with c4:
         color_discrete_sequence=["#F97316"],
     )
     fig_avg_amount.update_traces(texttemplate="Rs. %{text:,.2f}", textposition="outside")
-    st.plotly_chart(fig_avg_amount, use_container_width=True)
+    st.plotly_chart(fig_avg_amount, width="stretch")
 
 st.divider()
 st.subheader("Month-by-month comparison")
@@ -94,29 +96,29 @@ fig_grouped = px.bar(
     title=f"{metric} — Month by Month Across Years",
 )
 fig_grouped.update_traces(texttemplate="%{y:,.0f}", textposition="outside")
-st.plotly_chart(fig_grouped, use_container_width=True)
+st.plotly_chart(fig_grouped, width="stretch")
 
 st.divider()
-st.subheader("Same-period comparison: January–July")
-jan_jul = available[available["MonthNumber"] <= 7].copy()
-ytd = jan_jul.groupby("Year", as_index=False)[["Consumption", "Amount"]].sum()
+st.subheader("Same-period comparison: January–November")
+jan_nov = available[available["MonthNumber"] <= 11].copy()
+ytd = jan_nov.groupby("Year", as_index=False)[["Consumption", "Amount"]].sum()
 ytd["Year"] = ytd["Year"].astype(str)
 
 c5, c6 = st.columns(2)
 with c5:
     fig_ytd_cons = px.bar(
         ytd, x="Year", y="Consumption", text="Consumption",
-        title="January–July Consumption",
+        title="January–November Consumption",
         color_discrete_sequence=["#0EA5E9"],
     )
     fig_ytd_cons.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_ytd_cons, use_container_width=True)
+    st.plotly_chart(fig_ytd_cons, width="stretch")
 
 with c6:
     fig_ytd_amount = px.bar(
         ytd, x="Year", y="Amount", text="Amount",
-        title="January–July Bill Amount",
+        title="January–November Bill Amount",
         color_discrete_sequence=["#10B981"],
     )
     fig_ytd_amount.update_traces(texttemplate="Rs. %{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_ytd_amount, use_container_width=True)
+    st.plotly_chart(fig_ytd_amount, width="stretch")
