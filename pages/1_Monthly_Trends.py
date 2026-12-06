@@ -4,13 +4,14 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from db import MONTHS, completed_rows, get_years, init_db, load_year
-from ui import inject_page_styles, page_header
+from ui import footer, hero, inject_styles, sidebar_navigation, style_chart
 
 st.set_page_config(page_title="Monthly Trends", page_icon="📊", layout="wide")
 init_db()
-inject_page_styles()
+inject_styles()
+sidebar_navigation()
 
-page_header("📊 Monthly Trends", "Explore consumption, meter readings, and bill value month by month.")
+hero("Monthly performance", "Explore consumption, bill value, effective rates, and meter movement across the year.")
 years = get_years()
 year = st.selectbox("Select year", years, index=len(years) - 1)
 df = completed_rows(load_year(year))
@@ -30,7 +31,7 @@ with c1:
         color_discrete_sequence=["#0284C7"],
     )
     fig_consumption.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_consumption, width="stretch")
+    st.plotly_chart(style_chart(fig_consumption, "Consumption"), width="stretch", config={"displayModeBar": False})
 
 with c2:
     fig_amount = px.bar(
@@ -43,7 +44,7 @@ with c2:
         color_discrete_sequence=["#14B8A6"],
     )
     fig_amount.update_traces(texttemplate="Rs. %{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_amount, width="stretch")
+    st.plotly_chart(style_chart(fig_amount, "Amount (Rs.)"), width="stretch", config={"displayModeBar": False})
 
 st.divider()
 st.subheader("Consumption vs bill amount")
@@ -68,7 +69,7 @@ fig_dual.update_layout(
     yaxis2=dict(title="Amount (Rs.)", overlaying="y", side="right"),
     legend=dict(orientation="h", y=1.1),
 )
-st.plotly_chart(fig_dual, width="stretch")
+st.plotly_chart(style_chart(fig_dual, show_legend=True), width="stretch", config={"displayModeBar": False})
 
 st.divider()
 st.subheader("Current reading trend")
@@ -82,7 +83,7 @@ fig_reading = px.line(
     title=f"{year} — Meter Reading",
 )
 fig_reading.update_traces(textposition="top center", line=dict(width=3, color="#7C3AED"))
-st.plotly_chart(fig_reading, width="stretch")
+st.plotly_chart(style_chart(fig_reading, "Meter reading"), width="stretch", config={"displayModeBar": False})
 
 st.divider()
 st.subheader("Effective amount per consumed unit")
@@ -103,7 +104,9 @@ fig_rate = px.line(
     title=f"{year} — Effective Rs. per Consumed Unit",
 )
 fig_rate.update_traces(texttemplate="%{text:.2f}", textposition="top center")
-st.plotly_chart(fig_rate, width="stretch")
+st.plotly_chart(style_chart(fig_rate, "Rs. per unit"), width="stretch", config={"displayModeBar": False})
 
 with st.expander("View raw data"):
     st.dataframe(df, hide_index=True, width="stretch")
+
+footer()

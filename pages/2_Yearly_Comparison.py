@@ -3,13 +3,14 @@ import plotly.express as px
 import streamlit as st
 
 from db import MONTHS, init_db, load_all
-from ui import inject_page_styles, page_header
+from ui import footer, hero, inject_styles, sidebar_navigation, style_chart
 
 st.set_page_config(page_title="Yearly Comparison", page_icon="📈", layout="wide")
 init_db()
-inject_page_styles()
+inject_styles()
+sidebar_navigation()
 
-page_header("📈 Yearly Comparison", "Compare annual usage and costs with fair partial-year context.")
+hero("Year-over-year intelligence", "Compare consumption, bill value, meter progress, and partial-year performance consistently.")
 st.caption("2026 totals are year-to-date through November, so full-year totals are not directly comparable with 2024 and 2025.")
 
 all_df = load_all()
@@ -49,7 +50,7 @@ with c1:
         color_discrete_sequence=["#0284C7"],
     )
     fig_total_cons.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_total_cons, width="stretch")
+    st.plotly_chart(style_chart(fig_total_cons, "Consumption"), width="stretch", config={"displayModeBar": False})
 
 with c2:
     fig_total_amount = px.bar(
@@ -58,7 +59,7 @@ with c2:
         color_discrete_sequence=["#14B8A6"],
     )
     fig_total_amount.update_traces(texttemplate="Rs. %{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_total_amount, width="stretch")
+    st.plotly_chart(style_chart(fig_total_amount, "Amount (Rs.)"), width="stretch", config={"displayModeBar": False})
 
 st.divider()
 st.subheader("Fair comparison: average per available month")
@@ -70,7 +71,7 @@ with c3:
         color_discrete_sequence=["#6366F1"],
     )
     fig_avg_cons.update_traces(texttemplate="%{text:,.2f}", textposition="outside")
-    st.plotly_chart(fig_avg_cons, width="stretch")
+    st.plotly_chart(style_chart(fig_avg_cons, "Avg. consumption"), width="stretch", config={"displayModeBar": False})
 
 with c4:
     fig_avg_amount = px.bar(
@@ -79,7 +80,7 @@ with c4:
         color_discrete_sequence=["#F97316"],
     )
     fig_avg_amount.update_traces(texttemplate="Rs. %{text:,.2f}", textposition="outside")
-    st.plotly_chart(fig_avg_amount, width="stretch")
+    st.plotly_chart(style_chart(fig_avg_amount, "Avg. amount (Rs.)"), width="stretch", config={"displayModeBar": False})
 
 st.divider()
 st.subheader("Month-by-month comparison")
@@ -96,7 +97,7 @@ fig_grouped = px.bar(
     title=f"{metric} — Month by Month Across Years",
 )
 fig_grouped.update_traces(texttemplate="%{y:,.0f}", textposition="outside")
-st.plotly_chart(fig_grouped, width="stretch")
+st.plotly_chart(style_chart(fig_grouped, metric, show_legend=True), width="stretch", config={"displayModeBar": False})
 
 st.divider()
 st.subheader("Same-period comparison: January–November")
@@ -112,7 +113,7 @@ with c5:
         color_discrete_sequence=["#0EA5E9"],
     )
     fig_ytd_cons.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_ytd_cons, width="stretch")
+    st.plotly_chart(style_chart(fig_ytd_cons, "Consumption"), width="stretch", config={"displayModeBar": False})
 
 with c6:
     fig_ytd_amount = px.bar(
@@ -121,4 +122,6 @@ with c6:
         color_discrete_sequence=["#10B981"],
     )
     fig_ytd_amount.update_traces(texttemplate="Rs. %{text:,.0f}", textposition="outside")
-    st.plotly_chart(fig_ytd_amount, width="stretch")
+    st.plotly_chart(style_chart(fig_ytd_amount, "Amount (Rs.)"), width="stretch", config={"displayModeBar": False})
+
+footer()
