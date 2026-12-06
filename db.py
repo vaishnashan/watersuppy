@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,8 +18,14 @@ ACCOUNT_NO = "51/07/105/263/18"
 ACCOUNT_NAME = "District Secretariat"
 
 
+@contextmanager
 def get_conn():
-    return sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def _to_nullable_float(value):
@@ -55,9 +62,9 @@ def init_db():
                 source TEXT NOT NULL DEFAULT 'ui'
             )
         """)
+        seed = pd.read_csv(SEED_PATH) if SEED_PATH.exists() else None
         count = conn.execute("SELECT COUNT(*) FROM water_bills").fetchone()[0]
-        if count == 0 and SEED_PATH.exists():
-            seed = pd.read_csv(SEED_PATH)
+        if count == 0 and seed is not None:
             conn.executemany(
                 """INSERT INTO water_bills
                    (year, month, month_number, current_reading, consumption, amount)
@@ -74,6 +81,28 @@ def init_db():
             )
         for year in YEARS:
             _ensure_year(conn, year)
+
+        # Streamlit Cloud can retain an older SQLite file between deployments.
+        # Reconcile supplied values into blank cells only, preserving every
+        # non-null value that a user has already entered through the live UI.
+        if seed is not None:
+            conn.executemany(
+                """UPDATE water_bills
+                   SET current_reading = COALESCE(current_reading, ?),
+                       consumption = COALESCE(consumption, ?),
+                       amount = COALESCE(amount, ?)
+                   WHERE year = ? AND month = ?""",
+                [
+                    (
+                        _to_nullable_float(row["current_reading"]),
+                        _to_nullable_float(row["consumption"]),
+                        _to_nullable_float(row["amount"]),
+                        int(row["year"]),
+                        str(row["month"]),
+                    )
+                    for _, row in seed.iterrows()
+                ],
+            )
 
 
 def _ensure_year(conn, year):
